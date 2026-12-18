@@ -1,0 +1,1179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HealthSphere AI — Intelligent Patient Triage Chatbot</title>
+  <style>
+    :root {
+      --primary: #0f766e;
+      --primary-light: #14b8a6;
+      --primary-soft: #ccfbf1;
+      --navy: #0f172a;
+      --slate: #334155;
+      --muted: #64748b;
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --low: #059669;
+      --low-bg: #d1fae5;
+      --medium: #d97706;
+      --medium-bg: #fef3c7;
+      --high: #ea580c;
+      --high-bg: #ffedd5;
+      --critical: #dc2626;
+      --critical-bg: #fee2e2;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.08);
+      --shadow-md: 0 10px 25px rgba(15, 23, 42, 0.08);
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: linear-gradient(135deg, #f0fdfa 0%, #f1f5f9 55%, #eff6ff 100%);
+      color: var(--navy);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    /* Navigation Bar */
+    .navbar {
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      padding: 0.75rem 1.5rem;
+    }
+
+    .nav-container {
+      max-width: 1360px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      text-decoration: none;
+      color: var(--navy);
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-light));
+      display: grid;
+      place-items: center;
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(15, 118, 110, 0.3);
+    }
+
+    .brand-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-sub {
+      font-size: 0.75rem;
+      color: var(--muted);
+      display: block;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .nav-link {
+      text-decoration: none;
+      color: var(--slate);
+      font-weight: 600;
+      font-size: 0.9rem;
+      padding: 0.5rem 0.95rem;
+      border-radius: 10px;
+      transition: all 0.2s ease;
+    }
+
+    .nav-link:hover {
+      background: #f1f5f9;
+      color: var(--primary);
+    }
+
+    .nav-link.active {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      background: #ecfdf5;
+      color: #065f46;
+      border: 1px solid #a7f3d0;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #10b981;
+      animation: pulseDot 2s infinite;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.35); opacity: 0.65; }
+    }
+
+    /* Emergency Disclaimer Banner */
+    .disclaimer-bar {
+      background: #fffbeb;
+      border-bottom: 1px solid #fde68a;
+      color: #92400e;
+      font-size: 0.82rem;
+      padding: 0.5rem 1.5rem;
+      text-align: center;
+      font-weight: 500;
+    }
+
+    /* Main Workspace Grid */
+    .main-wrapper {
+      max-width: 1360px;
+      margin: 1.25rem auto 2rem;
+      padding: 0 1.25rem;
+      display: grid;
+      grid-template-columns: 370px 1fr;
+      gap: 1.25rem;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .card-header {
+      padding: 1rem 1.2rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      background: #f8fafc;
+    }
+
+    .card-title {
+      font-size: 0.96rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: var(--navy);
+    }
+
+    .card-body {
+      padding: 1.15rem 1.2rem;
+    }
+
+    .left-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 1.15rem;
+    }
+
+    /* Form Controls */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .form-group.full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--slate);
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 0.58rem 0.75rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      color: var(--navy);
+      background: #ffffff;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      padding: 0.6rem 1rem;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), #0d9488);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 15px rgba(15, 118, 110, 0.25);
+    }
+
+    .btn-secondary {
+      background: #f1f5f9;
+      color: var(--slate);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: #e2e8f0;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 0.6rem;
+      margin-top: 0.25rem;
+    }
+
+    .meta-strip {
+      margin-top: 0.85rem;
+      padding: 0.6rem 0.75rem;
+      background: #f8fafc;
+      border-radius: 9px;
+      border: 1px dashed #cbd5e1;
+      font-size: 0.76rem;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+
+    /* Quick Symptom Chips */
+    .chip-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+
+    .symptom-chip {
+      text-align: left;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.6rem 0.8rem;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      font-family: inherit;
+    }
+
+    .symptom-chip:hover {
+      border-color: var(--primary);
+      background: #f0fdfa;
+      transform: translateX(2px);
+    }
+
+    .chip-tag {
+      display: inline-block;
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 0.12rem 0.45rem;
+      border-radius: 999px;
+      margin-bottom: 0.25rem;
+    }
+
+    .chip-text {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--slate);
+      font-weight: 500;
+    }
+
+    /* Service Health Mini List */
+    .service-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.5rem;
+    }
+
+    .service-item {
+      padding: 0.55rem 0.65rem;
+      border-radius: 9px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      font-size: 0.77rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .badge-on {
+      color: #065f46;
+      background: #d1fae5;
+      padding: 0.12rem 0.45rem;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 0.68rem;
+    }
+
+    .badge-fallback {
+      color: #92400e;
+      background: #fef3c7;
+      padding: 0.12rem 0.45rem;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 0.68rem;
+    }
+
+    /* Chatbot Panel */
+    .chat-card {
+      display: flex;
+      flex-direction: column;
+      height: calc(100vh - 150px);
+      min-height: 620px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .chat-header-meta {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+
+    .critical-banner {
+      display: none;
+      background: linear-gradient(90deg, #b91c1c, #dc2626);
+      color: #ffffff;
+      padding: 0.85rem 1.25rem;
+      font-size: 0.88rem;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      animation: alertPulse 1.6s infinite alternate;
+    }
+
+    .critical-banner.visible {
+      display: flex;
+    }
+
+    @keyframes alertPulse {
+      from { background: #b91c1c; }
+      to { background: #dc2626; }
+    }
+
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      background: #f8fafc;
+    }
+
+    .msg-row {
+      display: flex;
+      flex-direction: column;
+      max-width: 86%;
+      animation: fadeSlideUp 0.25s ease;
+    }
+
+    .msg-row.patient {
+      align-self: flex-end;
+      align-items: flex-end;
+    }
+
+    .msg-row.assistant {
+      align-self: flex-start;
+      align-items: flex-start;
+    }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .msg-meta {
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-bottom: 0.25rem;
+      padding: 0 0.25rem;
+    }
+
+    .bubble-patient {
+      background: linear-gradient(135deg, var(--primary), #0d9488);
+      color: #ffffff;
+      padding: 0.85rem 1.1rem;
+      border-radius: 16px 16px 4px 16px;
+      font-size: 0.92rem;
+      box-shadow: 0 4px 12px rgba(15, 118, 110, 0.18);
+    }
+
+    .triage-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 4px 16px 16px 16px;
+      padding: 1.1rem 1.2rem;
+      box-shadow: var(--shadow-sm);
+      width: 100%;
+    }
+
+    .triage-card.sev-Critical {
+      border-left: 5px solid var(--critical);
+      background: #fffafa;
+    }
+
+    .triage-card.sev-High {
+      border-left: 5px solid var(--high);
+    }
+
+    .triage-card.sev-Medium {
+      border-left: 5px solid var(--medium);
+    }
+
+    .triage-card.sev-Low {
+      border-left: 5px solid var(--low);
+    }
+
+    .triage-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 0.65rem;
+    }
+
+    .severity-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.28rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .badge-Low { background: var(--low-bg); color: var(--low); }
+    .badge-Medium { background: var(--medium-bg); color: var(--medium); }
+    .badge-High { background: var(--high-bg); color: var(--high); }
+    .badge-Critical { background: var(--critical-bg); color: var(--critical); }
+
+    .ai-source-tag {
+      font-size: 0.72rem;
+      color: var(--muted);
+      background: #f1f5f9;
+      padding: 0.2rem 0.55rem;
+      border-radius: 6px;
+      font-weight: 600;
+    }
+
+    .triage-summary {
+      font-size: 0.93rem;
+      color: var(--navy);
+      margin-bottom: 0.75rem;
+    }
+
+    .symptom-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .symptom-pill {
+      background: #f0fdfa;
+      color: var(--primary);
+      border: 1px solid #99f6e4;
+      padding: 0.18rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+    }
+
+    .guidance-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.75rem 0.95rem;
+      margin-bottom: 0.7rem;
+    }
+
+    .guidance-box h4 {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--slate);
+      margin-bottom: 0.4rem;
+    }
+
+    .guidance-box ul {
+      padding-left: 1.15rem;
+      font-size: 0.85rem;
+      color: var(--slate);
+    }
+
+    .guidance-box li {
+      margin-bottom: 0.25rem;
+    }
+
+    .action-strip {
+      background: #ecfeff;
+      border: 1px solid #a5f3fc;
+      color: #0e7490;
+      padding: 0.55rem 0.8rem;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+
+    .action-strip.critical {
+      background: #fef2f2;
+      border-color: #fecaca;
+      color: #991b1b;
+    }
+
+    .alert-dispatch-note {
+      margin-top: 0.65rem;
+      padding: 0.6rem 0.8rem;
+      background: #fee2e2;
+      border: 1px solid #fca5a5;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      color: #7f1d1d;
+    }
+
+    /* Typing Indicator */
+    .typing-indicator {
+      display: none;
+      align-self: flex-start;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      padding: 0.7rem 1rem;
+      border-radius: 14px;
+      gap: 0.35rem;
+      align-items: center;
+    }
+
+    .typing-indicator.visible {
+      display: inline-flex;
+    }
+
+    .typing-dot {
+      width: 7px;
+      height: 7px;
+      background: var(--primary);
+      border-radius: 50%;
+      animation: bounce 1.2s infinite ease-in-out;
+    }
+
+    .typing-dot:nth-child(2) { animation-delay: 0.15s; }
+    .typing-dot:nth-child(3) { animation-delay: 0.3s; }
+
+    @keyframes bounce {
+      0%, 80%, 100% { transform: translateY(0); opacity: 0.45; }
+      40% { transform: translateY(-5px); opacity: 1; }
+    }
+
+    /* Chat Input Area */
+    .chat-input-bar {
+      padding: 0.9rem 1.15rem;
+      background: #ffffff;
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 0.7rem;
+      align-items: flex-end;
+    }
+
+    .chat-textarea {
+      flex: 1;
+      resize: none;
+      min-height: 46px;
+      max-height: 120px;
+      padding: 0.68rem 0.9rem;
+      border-radius: 12px;
+      font-size: 0.92rem;
+    }
+
+    .send-btn {
+      height: 46px;
+      padding: 0 1.25rem;
+      border-radius: 12px;
+      font-size: 0.92rem;
+    }
+
+    @media (max-width: 980px) {
+      .main-wrapper {
+        grid-template-columns: 1fr;
+      }
+      .chat-card {
+        height: 640px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <div class="nav-container">
+      <a href="/" class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+          </svg>
+        </div>
+        <div>
+          <span class="brand-title">HealthSphere AI</span>
+          <span class="brand-sub">Intelligent Patient Triage &amp; Emergency Alert Platform</span>
+        </div>
+      </a>
+
+      <nav class="nav-links" aria-label="Main navigation">
+        <a href="/" class="nav-link active">Triage Chatbot</a>
+        <a href="/dashboard" class="nav-link">Staff Dashboard</a>
+        <a href="/history" class="nav-link">Conversation History</a>
+      </nav>
+
+      <div class="status-pill" id="globalStatusPill">
+        <span class="status-dot"></span>
+        <span id="globalStatusText">Checking Services...</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="disclaimer-bar">
+    Medical Disclaimer: HealthSphere AI provides automated symptom triage support and contextual health guidance. In a life-threatening emergency, call 911 or local emergency services immediately.
+  </div>
+
+  <main class="main-wrapper">
+    <!-- Left Sidebar: Patient Intake, Quick Symptoms, AWS Status -->
+    <aside class="left-stack">
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#0f766e" stroke-width="2.2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            Patient Intake Details
+          </h2>
+          <button type="button" class="btn btn-secondary" style="padding:0.3rem 0.65rem;font-size:0.76rem;" onclick="startNewSession()">New Session</button>
+        </div>
+        <div class="card-body">
+          <form id="patientForm">
+            <div class="form-grid">
+              <div class="form-group full">
+                <label for="fullName">Full Name</label>
+                <input type="text" id="fullName" placeholder="e.g., Sarah Jenkins" value="Alex Morgan" />
+              </div>
+              <div class="form-group">
+                <label for="age">Age</label>
+                <input type="number" id="age" min="0" max="120" placeholder="e.g., 38" value="42" />
+              </div>
+              <div class="form-group">
+                <label for="gender">Gender</label>
+                <select id="gender">
+                  <option value="Female">Female</option>
+                  <option value="Male">Male</option>
+                  <option value="Non-binary">Non-binary</option>
+                  <option value="Prefer not to say">Prefer not to say</option>
+                </select>
+              </div>
+              <div class="form-group full">
+                <label for="contact">Phone / Email Contact</label>
+                <input type="text" id="contact" placeholder="e.g., +1-555-0148" value="+1-555-0192" />
+              </div>
+              <div class="form-group full">
+                <label for="knownConditions">Known Medical Conditions / Allergies</label>
+                <input type="text" id="knownConditions" placeholder="e.g., Asthma, Hypertension" value="Mild Hypertension" />
+              </div>
+            </div>
+            <div class="btn-row">
+              <button type="submit" class="btn btn-primary" style="flex:1;">Save Patient Profile</button>
+            </div>
+          </form>
+          <div class="meta-strip">
+            <div><strong>Patient ID:</strong> <span id="displayPatientId">Pending save</span></div>
+            <div><strong>Session ID:</strong> <span id="displaySessionId">—</span></div>
+            <div id="profileSaveNote" style="color:#059669;font-weight:600;display:none;">Patient profile synced.</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#0f766e" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+            Quick Symptom Scenarios
+          </h2>
+        </div>
+        <div class="card-body">
+          <div class="chip-list">
+            <button type="button" class="symptom-chip" onclick="useQuickPrompt('I have a mild headache and runny nose since this morning.')">
+              <span class="chip-tag badge-Low">Low Severity</span>
+              <span class="chip-text">Mild headache &amp; runny nose since morning</span>
+            </button>
+            <button type="button" class="symptom-chip" onclick="useQuickPrompt('I have a fever of 101 F, sore throat, and persistent cough for two days.')">
+              <span class="chip-tag badge-Medium">Medium Severity</span>
+              <span class="chip-text">Fever, sore throat &amp; persistent cough</span>
+            </button>
+            <button type="button" class="symptom-chip" onclick="useQuickPrompt('I have severe abdominal pain and persistent vomiting, cannot keep fluids down.')">
+              <span class="chip-tag badge-High">High Severity</span>
+              <span class="chip-text">Severe abdominal pain &amp; persistent vomiting</span>
+            </button>
+            <button type="button" class="symptom-chip" onclick="useQuickPrompt('I am experiencing severe chest pain and shortness of breath radiating to my arm.')">
+              <span class="chip-tag badge-Critical">Critical Emergency</span>
+              <span class="chip-text">Severe chest pain &amp; shortness of breath</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#0f766e" stroke-width="2.2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></svg>
+            Cloud &amp; Triage Stack
+          </h2>
+        </div>
+        <div class="card-body">
+          <div class="service-grid" id="serviceGrid">
+            <div class="service-item"><span>Bedrock AI</span><span class="badge-fallback" id="stBedrock">...</span></div>
+            <div class="service-item"><span>Lex V2</span><span class="badge-fallback" id="stLex">...</span></div>
+            <div class="service-item"><span>DynamoDB</span><span class="badge-fallback" id="stDynamo">...</span></div>
+            <div class="service-item"><span>SNS / SMTP</span><span class="badge-fallback" id="stAlerts">...</span></div>
+          </div>
+        </div>
+      </section>
+    </aside>
+
+    <!-- Right Column: Interactive Chatbot -->
+    <section class="card chat-card">
+      <div class="card-header">
+        <div>
+          <h1 class="card-title" style="font-size:1.05rem;">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#0f766e" stroke-width="2.2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            HealthSphere AI Triage Assistant
+          </h1>
+        </div>
+        <div class="chat-header-meta">
+          <span class="ai-source-tag" id="activeSeverityPill">Ready for intake</span>
+          <a href="/dashboard" class="btn btn-secondary" style="padding:0.35rem 0.7rem;font-size:0.78rem;text-decoration:none;">View Alerts</a>
+        </div>
+      </div>
+
+      <div class="critical-banner" id="criticalAlertBanner" role="alert">
+        <div>
+          <strong>CRITICAL EMERGENCY DETECTED:</strong> Automatic medical staff alert triggered via Amazon SNS &amp; SMTP. Please call emergency services (911) immediately.
+        </div>
+        <a href="/dashboard" class="btn" style="background:#ffffff;color:#b91c1c;text-decoration:none;white-space:nowrap;">Open Staff Alerts</a>
+      </div>
+
+      <div class="chat-messages" id="chatMessages">
+        <div class="msg-row assistant">
+          <span class="msg-meta">HealthSphere AI • Clinical Intake</span>
+          <div class="triage-card sev-Low">
+            <div class="triage-top">
+              <span class="severity-badge badge-Low">Intake Ready</span>
+              <span class="ai-source-tag">Bedrock + Lex V2 + NLP Fallback</span>
+            </div>
+            <p class="triage-summary">
+              Welcome to <strong>HealthSphere AI</strong>. Please confirm your patient intake details on the left and describe your symptoms below (including duration and intensity). I will classify triage severity and provide tailored health guidance.
+            </p>
+            <div class="action-strip">
+              Tip: You can type naturally (e.g., "I have high fever and severe headache since last night") or click any quick scenario card.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="typing-indicator" id="typingIndicator" style="margin: 0 1.25rem 0.75rem;">
+        <div class="typing-dot"></div>
+        <div class="typing-dot"></div>
+        <div class="typing-dot"></div>
+        <span style="font-size:0.78rem;color:#64748b;margin-left:0.35rem;">Analyzing symptoms...</span>
+      </div>
+
+      <form class="chat-input-bar" id="chatForm">
+        <textarea
+          id="symptomInput"
+          class="chat-textarea"
+          rows="1"
+          placeholder="Describe your symptoms in detail (e.g., chest tightness, fever 102F, dizziness)..."
+          required
+        ></textarea>
+        <button type="submit" class="btn btn-primary send-btn" id="sendBtn">
+          <span>Analyze</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+        </button>
+      </form>
+    </section>
+  </main>
+
+  <script>
+    const chatMessagesEl = document.getElementById("chatMessages");
+    const typingEl = document.getElementById("typingIndicator");
+    const symptomInputEl = document.getElementById("symptomInput");
+    const chatFormEl = document.getElementById("chatForm");
+    const patientFormEl = document.getElementById("patientForm");
+    const sendBtnEl = document.getElementById("sendBtn");
+
+    function generateId(prefix) {
+      return prefix + "-" + Math.random().toString(36).substring(2, 10).toUpperCase();
+    }
+
+    let currentSessionId = localStorage.getItem("hs_session_id") || generateId("SES");
+    let currentPatientId = localStorage.getItem("hs_patient_id") || "";
+    localStorage.setItem("hs_session_id", currentSessionId);
+
+    document.getElementById("displaySessionId").textContent = currentSessionId;
+    if (currentPatientId) {
+      document.getElementById("displayPatientId").textContent = currentPatientId;
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement("div");
+      div.textContent = text ?? "";
+      return div.innerHTML;
+    }
+
+    function getPatientPayload() {
+      return {
+        patient_id: currentPatientId || undefined,
+        full_name: document.getElementById("fullName").value.trim() || "Anonymous Patient",
+        age: document.getElementById("age").value.trim(),
+        gender: document.getElementById("gender").value,
+        contact: document.getElementById("contact").value.trim(),
+        known_conditions: document.getElementById("knownConditions").value.trim(),
+      };
+    }
+
+    function scrollToBottom() {
+      chatMessagesEl.scrollTop = chatMessagesEl.scrollHeight;
+    }
+
+    function appendPatientMessage(text, timestamp) {
+      const row = document.createElement("div");
+      row.className = "msg-row patient";
+      const timeStr = timestamp ? new Date(timestamp).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "Just now";
+      row.innerHTML = `
+        <span class="msg-meta">Patient • ${escapeHtml(timeStr)}</span>
+        <div class="bubble-patient">${escapeHtml(text)}</div>
+      `;
+      chatMessagesEl.appendChild(row);
+      scrollToBottom();
+    }
+
+    function appendAssistantTriage(analysis, alertObj) {
+      const row = document.createElement("div");
+      row.className = "msg-row assistant";
+      const sev = analysis.severity || "Low";
+      const timeStr = analysis.timestamp ? new Date(analysis.timestamp).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "Just now";
+
+      const symptomsHtml = (analysis.identified_symptoms || [])
+        .map((s) => `<span class="symptom-pill">${escapeHtml(s)}</span>`)
+        .join("");
+
+      const guidanceHtml = (analysis.health_guidance || [])
+        .map((g) => `<li>${escapeHtml(g)}</li>`)
+        .join("");
+
+      const redFlagsHtml = (analysis.red_flags || []).length
+        ? `<div style="margin-bottom:0.65rem;font-size:0.8rem;color:#b91c1c;"><strong>Warning Indicators:</strong> ${escapeHtml(analysis.red_flags.join(" • "))}</div>`
+        : "";
+
+      let alertHtml = "";
+      if (alertObj) {
+        alertHtml = `
+          <div class="alert-dispatch-note">
+            <strong>Emergency Alert Dispatched (${escapeHtml(alertObj.alert_id)}):</strong>
+            Medical Staff Email (SMTP): <strong>${escapeHtml(alertObj.email_status)}</strong> |
+            Amazon SNS: <strong>${escapeHtml(alertObj.sns_status)}</strong>
+          </div>
+        `;
+      }
+
+      row.innerHTML = `
+        <span class="msg-meta">HealthSphere AI • ${escapeHtml(timeStr)}</span>
+        <div class="triage-card sev-${escapeHtml(sev)}">
+          <div class="triage-top">
+            <span class="severity-badge badge-${escapeHtml(sev)}">Severity: ${escapeHtml(sev)} (${escapeHtml(String(analysis.confidence_score || 85))}%)</span>
+            <span class="ai-source-tag">${escapeHtml(analysis.ai_source || "Triage Engine")}</span>
+          </div>
+          <p class="triage-summary">${escapeHtml(analysis.triage_summary)}</p>
+          ${symptomsHtml ? `<div class="symptom-tags">${symptomsHtml}</div>` : ""}
+          ${redFlagsHtml}
+          ${guidanceHtml ? `<div class="guidance-box"><h4>Contextual Health Guidance</h4><ul>${guidanceHtml}</ul></div>` : ""}
+          <div class="action-strip ${sev === "Critical" ? "critical" : ""}">
+            <strong>Recommended Action:</strong> ${escapeHtml(analysis.recommended_action)}
+          </div>
+          ${alertHtml}
+        </div>
+      `;
+      chatMessagesEl.appendChild(row);
+      scrollToBottom();
+
+      const pill = document.getElementById("activeSeverityPill");
+      pill.textContent = `Latest: ${sev}`;
+      pill.className = `severity-badge badge-${sev}`;
+
+      const banner = document.getElementById("criticalAlertBanner");
+      if (sev === "Critical") {
+        banner.classList.add("visible");
+      }
+    }
+
+    async function loadHealthStatus() {
+      try {
+        const res = await fetch("/api/health");
+        const data = await res.json();
+        document.getElementById("globalStatusText").textContent =
+          data.storage_mode === "dynamodb" ? "AWS Cloud Connected" : "Active (Local Fallback Ready)";
+
+        const setBadge = (id, active, activeText, offText) => {
+          const el = document.getElementById(id);
+          el.textContent = active ? activeText : offText;
+          el.className = active ? "badge-on" : "badge-fallback";
+        };
+
+        setBadge("stBedrock", data.bedrock_configured, "Connected", "NLP Fallback");
+        setBadge("stLex", data.lex_configured, "Connected", "Optional");
+        setBadge("stDynamo", data.dynamodb_configured, "Connected", "In-Memory");
+        setBadge("stAlerts", data.sns_configured || data.smtp_configured, "Ready", "Logged");
+      } catch (err) {
+        document.getElementById("globalStatusText").textContent = "Offline Check Failed";
+      }
+    }
+
+    async function restorePatientProfile() {
+      if (!currentPatientId) return;
+      try {
+        const res = await fetch(`/api/patients/${encodeURIComponent(currentPatientId)}`);
+        if (!res.ok) return;
+        const data = await res.json();
+        const p = data.patient;
+        if (!p) return;
+        document.getElementById("fullName").value = p.full_name || "";
+        document.getElementById("age").value = p.age && p.age !== "Not specified" ? p.age : "";
+        if (p.gender) {
+          const genderEl = document.getElementById("gender");
+          const hasOpt = Array.from(genderEl.options).some((opt) => opt.value === p.gender);
+          if (hasOpt) genderEl.value = p.gender;
+        }
+        document.getElementById("contact").value = p.contact && p.contact !== "Not provided" ? p.contact : "";
+        document.getElementById("knownConditions").value = p.known_conditions && p.known_conditions !== "None reported" ? p.known_conditions : "";
+      } catch (err) {
+        console.warn("Could not restore patient profile:", err);
+      }
+    }
+
+    async function restoreSessionHistory() {
+      try {
+        const res = await fetch(`/api/history/${encodeURIComponent(currentSessionId)}`);
+        const data = await res.json();
+        if (!data.messages || data.messages.length === 0) return;
+
+        data.messages.forEach((msg) => {
+          if (msg.sender === "patient") {
+            appendPatientMessage(msg.message, msg.timestamp);
+          } else if (msg.sender === "assistant") {
+            const meta = msg.metadata || {};
+            appendAssistantTriage(
+              {
+                severity: msg.severity || "Low",
+                confidence_score: meta.confidence_score || 88,
+                triage_summary: msg.message,
+                identified_symptoms: meta.identified_symptoms || [],
+                health_guidance: meta.health_guidance || [],
+                red_flags: meta.red_flags || [],
+                recommended_action: meta.recommended_action || "Follow guidance above.",
+                ai_source: msg.ai_source || "Triage Engine",
+                timestamp: msg.timestamp,
+              },
+              null
+            );
+          }
+        });
+      } catch (err) {
+        console.warn("Could not restore session history:", err);
+      }
+    }
+
+    patientFormEl.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      try {
+        const res = await fetch("/api/patients", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(getPatientPayload()),
+        });
+        const data = await res.json();
+        if (data.patient && data.patient.patient_id) {
+          currentPatientId = data.patient.patient_id;
+          localStorage.setItem("hs_patient_id", currentPatientId);
+          document.getElementById("displayPatientId").textContent = currentPatientId;
+          const note = document.getElementById("profileSaveNote");
+          note.style.display = "block";
+          setTimeout(() => (note.style.display = "none"), 2800);
+        }
+      } catch (err) {
+        alert("Unable to save patient profile right now.");
+      }
+    });
+
+    async function submitSymptomMessage(messageText) {
+      const trimmed = messageText.trim();
+      if (!trimmed) return;
+
+      appendPatientMessage(trimmed);
+      symptomInputEl.value = "";
+      symptomInputEl.style.height = "auto";
+      typingEl.classList.add("visible");
+      sendBtnEl.disabled = true;
+
+      try {
+        const res = await fetch("/api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            session_id: currentSessionId,
+            patient_id: currentPatientId || undefined,
+            patient_info: getPatientPayload(),
+            message: trimmed,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.error || "Analysis failed");
+        }
+        if (data.patient && data.patient.patient_id) {
+          currentPatientId = data.patient.patient_id;
+          localStorage.setItem("hs_patient_id", currentPatientId);
+          document.getElementById("displayPatientId").textContent = currentPatientId;
+        }
+        appendAssistantTriage(data.analysis, data.alert);
+        loadHealthStatus();
+      } catch (err) {
+        appendAssistantTriage(
+          {
+            severity: "Medium",
+            confidence_score: 0,
+            triage_summary: "Could not reach the triage server. If symptoms are severe or worsening, please call emergency services immediately.",
+            identified_symptoms: [],
+            health_guidance: ["Verify the Flask server is running and try submitting again."],
+            recommended_action: "Seek in-person medical care if urgent.",
+            ai_source: "Client Error Guard",
+          },
+          null
+        );
+      } finally {
+        typingEl.classList.remove("visible");
+        sendBtnEl.disabled = false;
+        symptomInputEl.focus();
+      }
+    }
+
+    chatFormEl.addEventListener("submit", (e) => {
+      e.preventDefault();
+      submitSymptomMessage(symptomInputEl.value);
+    });
+
+    symptomInputEl.addEventListener("input", () => {
+      symptomInputEl.style.height = "auto";
+      symptomInputEl.style.height = Math.min(symptomInputEl.scrollHeight, 120) + "px";
+    });
+
+    symptomInputEl.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        submitSymptomMessage(symptomInputEl.value);
+      }
+    });
+
+    function useQuickPrompt(text) {
+      symptomInputEl.value = text;
+      submitSymptomMessage(text);
+    }
+
+    function startNewSession() {
+      currentSessionId = generateId("SES");
+      currentPatientId = "";
+      localStorage.setItem("hs_session_id", currentSessionId);
+      localStorage.removeItem("hs_patient_id");
+      document.getElementById("displaySessionId").textContent = currentSessionId;
+      document.getElementById("displayPatientId").textContent = "Pending save";
+      document.getElementById("criticalAlertBanner").classList.remove("visible");
+      document.getElementById("activeSeverityPill").textContent = "Ready for intake";
+      document.getElementById("activeSeverityPill").className = "ai-source-tag";
+      chatMessagesEl.innerHTML = `
+        <div class="msg-row assistant">
+          <span class="msg-meta">HealthSphere AI • New Session</span>
+          <div class="triage-card sev-Low">
+            <div class="triage-top">
+              <span class="severity-badge badge-Low">New Triage Session</span>
+              <span class="ai-source-tag">Session ${escapeHtml(currentSessionId)}</span>
+            </div>
+            <p class="triage-summary">Started a fresh triage conversation. Describe the patient's symptoms below to begin.</p>
+          </div>
+        </div>
+      `;
+    }
+
+    loadHealthStatus();
+    restorePatientProfile();
+    restoreSessionHistory();
+  </script>
+</body>
+</html>

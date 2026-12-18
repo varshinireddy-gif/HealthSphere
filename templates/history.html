@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HealthSphere AI — Patient Conversation History</title>
+  <style>
+    :root {
+      --primary: #0f766e;
+      --primary-light: #14b8a6;
+      --navy: #0f172a;
+      --slate: #334155;
+      --muted: #64748b;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --low: #059669;
+      --low-bg: #d1fae5;
+      --medium: #d97706;
+      --medium-bg: #fef3c7;
+      --high: #ea580c;
+      --high-bg: #ffedd5;
+      --critical: #dc2626;
+      --critical-bg: #fee2e2;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: linear-gradient(135deg, #f0fdfa 0%, #f1f5f9 60%, #eff6ff 100%);
+      color: var(--navy);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    .navbar {
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      padding: 0.75rem 1.5rem;
+    }
+
+    .nav-container {
+      max-width: 1360px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      text-decoration: none;
+      color: var(--navy);
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-light));
+      display: grid;
+      place-items: center;
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(15, 118, 110, 0.3);
+    }
+
+    .brand-title { font-size: 1.15rem; font-weight: 700; }
+    .brand-sub { font-size: 0.75rem; color: var(--muted); display: block; }
+
+    .nav-links { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+
+    .nav-link {
+      text-decoration: none;
+      color: var(--slate);
+      font-weight: 600;
+      font-size: 0.9rem;
+      padding: 0.5rem 0.95rem;
+      border-radius: 10px;
+      transition: all 0.2s ease;
+    }
+
+    .nav-link:hover { background: #f1f5f9; color: var(--primary); }
+    .nav-link.active { background: var(--primary); color: #ffffff; }
+
+    .layout {
+      max-width: 1360px;
+      margin: 1.4rem auto 2.5rem;
+      padding: 0 1.25rem;
+      display: grid;
+      grid-template-columns: 350px 1fr;
+      gap: 1.25rem;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+      overflow: hidden;
+    }
+
+    .card-header {
+      padding: 0.95rem 1.2rem;
+      border-bottom: 1px solid var(--border);
+      background: #f8fafc;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .card-title { font-size: 0.96rem; font-weight: 700; }
+
+    .session-search {
+      padding: 0.75rem 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .session-search input {
+      width: 100%;
+      padding: 0.5rem 0.75rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      font-family: inherit;
+      font-size: 0.85rem;
+    }
+
+    .session-list {
+      max-height: 620px;
+      overflow-y: auto;
+    }
+
+    .session-item {
+      padding: 0.85rem 1rem;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .session-item:hover { background: #f8fafc; }
+    .session-item.active {
+      background: #f0fdfa;
+      border-left: 4px solid var(--primary);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 0.16rem 0.52rem;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .badge-Low { background: var(--low-bg); color: var(--low); }
+    .badge-Medium { background: var(--medium-bg); color: var(--medium); }
+    .badge-High { background: var(--high-bg); color: var(--high); }
+    .badge-Critical { background: var(--critical-bg); color: var(--critical); }
+
+    .transcript-body {
+      padding: 1.25rem;
+      max-height: 660px;
+      overflow-y: auto;
+      background: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      gap: 0.95rem;
+    }
+
+    .entry {
+      max-width: 85%;
+      padding: 0.9rem 1.05rem;
+      border-radius: 14px;
+      font-size: 0.9rem;
+    }
+
+    .entry.patient {
+      align-self: flex-end;
+      background: var(--primary);
+      color: #ffffff;
+      border-bottom-right-radius: 4px;
+    }
+
+    .entry.assistant {
+      align-self: flex-start;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-bottom-left-radius: 4px;
+      color: var(--navy);
+    }
+
+    .entry-meta {
+      font-size: 0.72rem;
+      opacity: 0.82;
+      margin-bottom: 0.35rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.45rem 0.85rem;
+      border-radius: 9px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      border: 1px solid var(--primary);
+      background: var(--primary);
+      color: #ffffff;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .empty {
+      text-align: center;
+      padding: 3rem 1rem;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <div class="nav-container">
+      <a href="/" class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+        </div>
+        <div>
+          <span class="brand-title">HealthSphere AI</span>
+          <span class="brand-sub">Patient Conversation History &amp; Audit Trail</span>
+        </div>
+      </a>
+      <nav class="nav-links">
+        <a href="/" class="nav-link">Triage Chatbot</a>
+        <a href="/dashboard" class="nav-link">Staff Dashboard</a>
+        <a href="/history" class="nav-link active">Conversation History</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="layout">
+    <aside class="card">
+      <div class="card-header">
+        <h2 class="card-title">Patient Sessions</h2>
+        <span style="font-size:0.76rem;color:var(--muted);" id="sessionCount">0 sessions</span>
+      </div>
+      <div class="session-search">
+        <input type="search" id="sessionFilter" placeholder="Filter by patient or session ID..." oninput="renderSessionList()" />
+      </div>
+      <div class="session-list" id="sessionList">
+        <div class="empty">Loading conversation sessions...</div>
+      </div>
+    </aside>
+
+    <section class="card">
+      <div class="card-header">
+        <div>
+          <h1 class="card-title" id="transcriptTitle">Select a Conversation Session</h1>
+          <span style="font-size:0.76rem;color:var(--muted);" id="transcriptSubtitle">Click a session on the left to inspect its full transcript</span>
+        </div>
+        <button type="button" class="btn" id="resumeBtn" style="display:none;" onclick="resumeSelectedSession()">Resume in Chatbot</button>
+      </div>
+      <div class="transcript-body" id="transcriptBody">
+        <div class="empty">No session selected yet.</div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    let groupedSessions = [];
+    let selectedSessionId = null;
+
+    function escapeHtml(text) {
+      const div = document.createElement("div");
+      div.textContent = text ?? "";
+      return div.innerHTML;
+    }
+
+    function formatTime(iso) {
+      if (!iso) return "—";
+      return new Date(iso).toLocaleString([], {
+        month: "short",
+        day: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+      });
+    }
+
+    function buildSessions(messages) {
+      const map = new Map();
+      messages.forEach((m) => {
+        const sid = m.session_id || "UNKNOWN";
+        if (!map.has(sid)) {
+          map.set(sid, {
+            session_id: sid,
+            patient_name: m.patient_name || "Patient",
+            patient_id: m.patient_id || "",
+            messages: [],
+            highest_severity: "Low",
+            last_timestamp: m.timestamp || "",
+          });
+        }
+        const entry = map.get(sid);
+        entry.messages.push(m);
+        if (m.timestamp > entry.last_timestamp) {
+          entry.last_timestamp = m.timestamp;
+        }
+        const rank = { Low: 1, Medium: 2, High: 3, Critical: 4 };
+        if (m.severity && (rank[m.severity] || 0) >= (rank[entry.highest_severity] || 0)) {
+          entry.highest_severity = m.severity;
+        }
+      });
+
+      const list = Array.from(map.values());
+      list.forEach((s) => s.messages.sort((a, b) => (a.timestamp || "").localeCompare(b.timestamp || "")));
+      list.sort((a, b) => (b.last_timestamp || "").localeCompare(a.last_timestamp || ""));
+      return list;
+    }
+
+    function renderSessionList() {
+      const listEl = document.getElementById("sessionList");
+      const query = document.getElementById("sessionFilter").value.trim().toLowerCase();
+      const filtered = groupedSessions.filter((s) => {
+        if (!query) return true;
+        return (
+          s.session_id.toLowerCase().includes(query) ||
+          s.patient_name.toLowerCase().includes(query) ||
+          s.patient_id.toLowerCase().includes(query)
+        );
+      });
+
+      document.getElementById("sessionCount").textContent = `${filtered.length} session${filtered.length === 1 ? "" : "s"}`;
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="empty">No conversation history found yet. Start a triage chat first.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered
+        .map(
+          (s) => `
+          <div class="session-item ${s.session_id === selectedSessionId ? "active" : ""}" data-session-id="${escapeHtml(s.session_id)}" onclick="selectSession(this.getAttribute('data-session-id'))">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.25rem;">
+              <strong style="font-size:0.9rem;">${escapeHtml(s.patient_name)}</strong>
+              <span class="badge badge-${escapeHtml(s.highest_severity)}">${escapeHtml(s.highest_severity)}</span>
+            </div>
+            <div style="font-size:0.75rem;color:var(--muted);">
+              ${escapeHtml(s.session_id)} • ${s.messages.length} msgs
+            </div>
+            <div style="font-size:0.72rem;color:var(--muted);margin-top:0.15rem;">
+              ${escapeHtml(formatTime(s.last_timestamp))}
+            </div>
+          </div>
+        `
+        )
+        .join("");
+    }
+
+    function selectSession(sessionId) {
+      selectedSessionId = sessionId;
+      renderSessionList();
+      const session = groupedSessions.find((s) => s.session_id === sessionId);
+      if (!session) return;
+
+      document.getElementById("transcriptTitle").textContent = `${session.patient_name} (${session.patient_id || "Patient"})`;
+      document.getElementById("transcriptSubtitle").textContent = `Session ${session.session_id} • ${session.messages.length} messages`;
+      document.getElementById("resumeBtn").style.display = "inline-flex";
+
+      const body = document.getElementById("transcriptBody");
+      body.innerHTML = session.messages
+        .map((m) => {
+          if (m.sender === "patient") {
+            return `
+              <div class="entry patient">
+                <div class="entry-meta">Patient • ${escapeHtml(formatTime(m.timestamp))}</div>
+                <div>${escapeHtml(m.message)}</div>
+              </div>
+            `;
+          }
+          const meta = m.metadata || {};
+          const symptoms = (meta.identified_symptoms || []).join(", ");
+          const guidance = (meta.health_guidance || []).map((g) => `<li>${escapeHtml(g)}</li>`).join("");
+          return `
+            <div class="entry assistant">
+              <div class="entry-meta">
+                <strong>HealthSphere AI</strong>
+                ${m.severity ? `<span class="badge badge-${escapeHtml(m.severity)}">${escapeHtml(m.severity)}</span>` : ""}
+                <span>${escapeHtml(m.ai_source || "")}</span>
+                <span>${escapeHtml(formatTime(m.timestamp))}</span>
+              </div>
+              <p style="margin-bottom:0.45rem;">${escapeHtml(m.message)}</p>
+              ${symptoms ? `<p style="font-size:0.82rem;color:var(--slate);margin-bottom:0.35rem;"><strong>Symptoms:</strong> ${escapeHtml(symptoms)}</p>` : ""}
+              ${guidance ? `<ul style="padding-left:1.15rem;font-size:0.83rem;color:var(--slate);margin-bottom:0.4rem;">${guidance}</ul>` : ""}
+              ${meta.recommended_action ? `<div style="font-size:0.82rem;font-weight:600;color:var(--primary);">Action: ${escapeHtml(meta.recommended_action)}</div>` : ""}
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    function resumeSelectedSession() {
+      if (!selectedSessionId) return;
+      const session = groupedSessions.find((s) => s.session_id === selectedSessionId);
+      localStorage.setItem("hs_session_id", selectedSessionId);
+      if (session && session.patient_id) {
+        localStorage.setItem("hs_patient_id", session.patient_id);
+      }
+      window.location.href = "/";
+    }
+
+    async function loadHistory() {
+      try {
+        const res = await fetch("/api/history");
+        const data = await res.json();
+        groupedSessions = buildSessions(data.messages || []);
+        const urlParams = new URLSearchParams(window.location.search);
+        const requestedSessionId = urlParams.get("session_id");
+        renderSessionList();
+        if (requestedSessionId && groupedSessions.some((s) => s.session_id === requestedSessionId)) {
+          selectSession(requestedSessionId);
+        } else if (groupedSessions.length > 0 && !selectedSessionId) {
+          selectSession(groupedSessions[0].session_id);
+        }
+      } catch (err) {
+        document.getElementById("sessionList").innerHTML = `<div class="empty">Unable to load history.</div>`;
+      }
+    }
+
+    loadHistory();
+  </script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+# Netlify Configuration for HealthSphere AI - CareConnect AI
+# Replace YOUR_EC2_PUBLIC_IP_OR_DOMAIN below with your EC2 Public IPv4 or HTTPS domain
+# so https://silly-sundae-fd820b.netlify.app/api/* securely proxies to your EC2 Flask backend
+# without browser Mixed-Content errors.
+
+[[redirects]]
+  from = "/api/*"
+  to = "http://YOUR_EC2_PUBLIC_IP_OR_DOMAIN/api/:splat"
+  status = 200
+  force = true
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"

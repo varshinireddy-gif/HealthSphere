@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HealthSphere AI — Clinical Triage &amp; Emergency Alerts Dashboard</title>
+  <style>
+    :root {
+      --primary: #0f766e;
+      --primary-light: #14b8a6;
+      --navy: #0f172a;
+      --slate: #334155;
+      --muted: #64748b;
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --low: #059669;
+      --low-bg: #d1fae5;
+      --medium: #d97706;
+      --medium-bg: #fef3c7;
+      --high: #ea580c;
+      --high-bg: #ffedd5;
+      --critical: #dc2626;
+      --critical-bg: #fee2e2;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: linear-gradient(135deg, #f0fdfa 0%, #f1f5f9 60%, #eff6ff 100%);
+      color: var(--navy);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    .navbar {
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      padding: 0.75rem 1.5rem;
+    }
+
+    .nav-container {
+      max-width: 1360px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      text-decoration: none;
+      color: var(--navy);
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-light));
+      display: grid;
+      place-items: center;
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(15, 118, 110, 0.3);
+    }
+
+    .brand-title { font-size: 1.15rem; font-weight: 700; }
+    .brand-sub { font-size: 0.75rem; color: var(--muted); display: block; }
+
+    .nav-links { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+
+    .nav-link {
+      text-decoration: none;
+      color: var(--slate);
+      font-weight: 600;
+      font-size: 0.9rem;
+      padding: 0.5rem 0.95rem;
+      border-radius: 10px;
+      transition: all 0.2s ease;
+    }
+
+    .nav-link:hover { background: #f1f5f9; color: var(--primary); }
+    .nav-link.active { background: var(--primary); color: #ffffff; }
+
+    .container {
+      max-width: 1360px;
+      margin: 1.5rem auto 2.5rem;
+      padding: 0 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .page-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .page-header h1 {
+      font-size: 1.45rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.55rem 0.95rem;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--slate);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn:hover { background: #f8fafc; border-color: var(--primary); color: var(--primary); }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .btn-primary:hover { background: #0d9488; color: #ffffff; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1rem;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.1rem 1.25rem;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+      transition: transform 0.2s ease;
+    }
+
+    .kpi-card:hover { transform: translateY(-2px); }
+
+    .kpi-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .kpi-value {
+      font-size: 2rem;
+      font-weight: 800;
+      margin-top: 0.25rem;
+      color: var(--navy);
+    }
+
+    .kpi-card.alert-highlight {
+      border-color: #fca5a5;
+      background: #fff5f5;
+    }
+
+    .kpi-card.alert-highlight .kpi-value {
+      color: var(--critical);
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1.1fr 1.4fr;
+      gap: 1.25rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+      overflow: hidden;
+    }
+
+    .card-header {
+      padding: 0.95rem 1.2rem;
+      border-bottom: 1px solid var(--border);
+      background: #f8fafc;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .card-title { font-size: 0.98rem; font-weight: 700; }
+    .card-body { padding: 1.15rem 1.2rem; }
+
+    /* Severity Distribution Bars */
+    .bar-row {
+      margin-bottom: 0.9rem;
+    }
+
+    .bar-row:last-child { margin-bottom: 0; }
+
+    .bar-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.84rem;
+      font-weight: 600;
+      margin-bottom: 0.3rem;
+    }
+
+    .bar-track {
+      height: 11px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.45s ease;
+    }
+
+    /* Alert List */
+    .alert-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      max-height: 360px;
+      overflow-y: auto;
+    }
+
+    .alert-item {
+      border: 1px solid #fecaca;
+      background: #fffafa;
+      border-left: 5px solid var(--critical);
+      border-radius: 10px;
+      padding: 0.85rem 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .alert-item.acked {
+      border-color: var(--border);
+      border-left-color: #94a3b8;
+      background: #f8fafc;
+      opacity: 0.85;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      font-size: 0.73rem;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .badge-Low { background: var(--low-bg); color: var(--low); }
+    .badge-Medium { background: var(--medium-bg); color: var(--medium); }
+    .badge-High { background: var(--high-bg); color: var(--high); }
+    .badge-Critical { background: var(--critical-bg); color: var(--critical); }
+    .badge-ok { background: #d1fae5; color: #065f46; }
+    .badge-warn { background: #fef3c7; color: #92400e; }
+
+    /* Filters & Table */
+    .filter-row {
+      display: flex;
+      gap: 0.65rem;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    input[type="search"], select {
+      padding: 0.48rem 0.75rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.84rem;
+    }
+
+    .table-wrap { overflow-x: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 0.78rem 0.9rem;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    th {
+      background: #f8fafc;
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    tr:hover td { background: #f8fafc; }
+
+    .aws-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 0.75rem;
+    }
+
+    .aws-tile {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      border-radius: 10px;
+      padding: 0.8rem;
+    }
+
+    .aws-tile h4 { font-size: 0.84rem; margin-bottom: 0.25rem; }
+    .aws-tile p { font-size: 0.74rem; color: var(--muted); }
+
+    .empty-state {
+      text-align: center;
+      padding: 2rem 1rem;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    @media (max-width: 1024px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .two-col { grid-template-columns: 1fr; }
+      .aws-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 600px) {
+      .kpi-grid, .aws-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <div class="nav-container">
+      <a href="/" class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+        </div>
+        <div>
+          <span class="brand-title">HealthSphere AI</span>
+          <span class="brand-sub">Clinical Triage &amp; Emergency Alert Dashboard</span>
+        </div>
+      </a>
+      <nav class="nav-links">
+        <a href="/" class="nav-link">Triage Chatbot</a>
+        <a href="/dashboard" class="nav-link active">Staff Dashboard</a>
+        <a href="/history" class="nav-link">Conversation History</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="page-header">
+      <div>
+        <h1>Medical Staff Triage &amp; Alert Operations</h1>
+        <p style="color:var(--muted);font-size:0.88rem;" id="storageBanner">Loading live telemetry...</p>
+      </div>
+      <div style="display:flex;gap:0.6rem;">
+        <button type="button" class="btn btn-primary" onclick="loadDashboard()">Refresh Data</button>
+        <a href="/" class="btn" style="text-decoration:none;">+ New Patient Intake</a>
+      </div>
+    </div>
+
+    <!-- KPI Cards -->
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Registered Patients</div>
+        <div class="kpi-value" id="kpiPatients">0</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Triage Assessments</div>
+        <div class="kpi-value" id="kpiAssessments">0</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Critical Cases</div>
+        <div class="kpi-value" id="kpiCritical" style="color:var(--critical);">0</div>
+      </div>
+      <div class="kpi-card alert-highlight" id="kpiAlertCard">
+        <div class="kpi-label">Active Unacked Alerts</div>
+        <div class="kpi-value" id="kpiUnacked">0</div>
+      </div>
+    </section>
+
+    <!-- Severity Distribution + Emergency Alerts -->
+    <section class="two-col">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Severity Classification Breakdown</h2>
+        </div>
+        <div class="card-body">
+          <div class="bar-row">
+            <div class="bar-label"><span>Critical (Emergency)</span><span id="cntCritical">0</span></div>
+            <div class="bar-track"><div class="bar-fill" id="barCritical" style="width:0%;background:var(--critical);"></div></div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-label"><span>High (Urgent Care)</span><span id="cntHigh">0</span></div>
+            <div class="bar-track"><div class="bar-fill" id="barHigh" style="width:0%;background:var(--high);"></div></div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-label"><span>Medium (Clinical Review)</span><span id="cntMedium">0</span></div>
+            <div class="bar-track"><div class="bar-fill" id="barMedium" style="width:0%;background:var(--medium);"></div></div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-label"><span>Low (Self-Care)</span><span id="cntLow">0</span></div>
+            <div class="bar-track"><div class="bar-fill" id="barLow" style="width:0%;background:var(--low);"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Emergency Alerts Log (Amazon SNS &amp; SMTP)</h2>
+          <span class="badge badge-Critical" id="alertCountBadge">0 Alerts</span>
+        </div>
+        <div class="card-body">
+          <div class="alert-list" id="alertsList">
+            <div class="empty-state">No emergency alerts recorded yet. Critical symptoms trigger automatic notifications here.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Recent Symptom Analyses Table -->
+    <section class="card">
+      <div class="card-header">
+        <h2 class="card-title">Recent Patient Symptom Analyses</h2>
+        <div class="filter-row">
+          <input type="search" id="searchInput" placeholder="Search patient or symptom..." oninput="renderAnalysesTable()" />
+          <select id="severityFilter" onchange="renderAnalysesTable()">
+            <option value="ALL">All Severities</option>
+            <option value="Critical">Critical</option>
+            <option value="High">High</option>
+            <option value="Medium">Medium</option>
+            <option value="Low">Low</option>
+          </select>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Timestamp</th>
+              <th>Patient</th>
+              <th>Identified Symptoms</th>
+              <th>Severity</th>
+              <th>AI Engine</th>
+              <th>Recommended Action</th>
+              <th>Transcript</th>
+            </tr>
+          </thead>
+          <tbody id="analysesTableBody">
+            <tr><td colspan="7" class="empty-state">No triage assessments recorded yet.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- AWS Integration Health -->
+    <section class="card">
+      <div class="card-header">
+        <h2 class="card-title">AWS Cloud &amp; Notification Infrastructure Status</h2>
+      </div>
+      <div class="card-body">
+        <div class="aws-grid" id="awsGrid"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    let allAnalyses = [];
+
+    function escapeHtml(text) {
+      const div = document.createElement("div");
+      div.textContent = text ?? "";
+      return div.innerHTML;
+    }
+
+    function formatTime(iso) {
+      if (!iso) return "—";
+      return new Date(iso).toLocaleString([], {
+        month: "short",
+        day: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+      });
+    }
+
+    async function acknowledgeAlert(alertId) {
+      try {
+        const res = await fetch(`/api/alerts/${encodeURIComponent(alertId)}/acknowledge`, {
+          method: "POST",
+        });
+        if (res.ok) {
+          loadDashboard();
+        }
+      } catch (err) {
+        alert("Failed to acknowledge alert.");
+      }
+    }
+
+    function renderAnalysesTable() {
+      const tbody = document.getElementById("analysesTableBody");
+      const query = document.getElementById("searchInput").value.trim().toLowerCase();
+      const sevFilter = document.getElementById("severityFilter").value;
+
+      const filtered = allAnalyses.filter((item) => {
+        if (sevFilter !== "ALL" && item.severity !== sevFilter) return false;
+        if (!query) return true;
+        const haystack = [
+          item.patient_name,
+          item.patient_id,
+          item.raw_message,
+          ...(item.identified_symptoms || []),
+        ]
+          .join(" ")
+          .toLowerCase();
+        return haystack.includes(query);
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="empty-state">No matching triage records found.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered
+        .map(
+          (item) => `
+          <tr>
+            <td style="white-space:nowrap;color:var(--muted);">${escapeHtml(formatTime(item.timestamp))}</td>
+            <td>
+              <strong>${escapeHtml(item.patient_name || "Anonymous")}</strong><br />
+              <span style="font-size:0.75rem;color:var(--muted);">${escapeHtml(item.patient_id)}</span>
+            </td>
+            <td>${escapeHtml((item.identified_symptoms || []).join(", ") || item.raw_message)}</td>
+            <td><span class="badge badge-${escapeHtml(item.severity)}">${escapeHtml(item.severity)}</span></td>
+            <td style="font-size:0.8rem;color:var(--slate);">${escapeHtml(item.ai_source || "NLP Engine")}</td>
+            <td style="font-size:0.82rem;">${escapeHtml(item.recommended_action)}</td>
+            <td>
+              <a class="btn" style="padding:0.32rem 0.65rem;font-size:0.76rem;text-decoration:none;" href="/history?session_id=${encodeURIComponent(item.session_id || "")}">View Chat</a>
+            </td>
+          </tr>
+        `
+        )
+        .join("");
+    }
+
+    function renderAlerts(alerts) {
+      const container = document.getElementById("alertsList");
+      document.getElementById("alertCountBadge").textContent = `${alerts.length} Alert${alerts.length === 1 ? "" : "s"}`;
+
+      if (!alerts || alerts.length === 0) {
+        container.innerHTML = `<div class="empty-state">No emergency alerts recorded yet. Critical symptoms trigger automatic notifications here.</div>`;
+        return;
+      }
+
+      container.innerHTML = alerts
+        .map(
+          (a) => `
+          <div class="alert-item ${a.acknowledged ? "acked" : ""}">
+            <div style="flex:1;min-width:220px;">
+              <div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.3rem;flex-wrap:wrap;">
+                <span class="badge badge-Critical">${escapeHtml(a.alert_id)}</span>
+                <strong>${escapeHtml(a.patient_name || "Patient")}</strong>
+                <span style="font-size:0.75rem;color:var(--muted);">${escapeHtml(formatTime(a.timestamp))}</span>
+              </div>
+              <div style="font-size:0.84rem;margin-bottom:0.35rem;">
+                <strong>Symptoms:</strong> ${escapeHtml((a.symptoms || []).join(", "))}
+              </div>
+              <div style="font-size:0.76rem;color:var(--slate);">
+                SMTP Email: <strong>${escapeHtml(a.email_status)}</strong> •
+                Amazon SNS: <strong>${escapeHtml(a.sns_status)}</strong>
+              </div>
+            </div>
+            <div>
+              ${
+                a.acknowledged
+                  ? `<span class="badge badge-ok">Acknowledged</span>`
+                  : `<button type="button" class="btn btn-primary" style="padding:0.4rem 0.75rem;font-size:0.78rem;" data-alert-id="${escapeHtml(a.alert_id)}" onclick="acknowledgeAlert(this.getAttribute('data-alert-id'))">Acknowledge</button>`
+              }
+            </div>
+          </div>
+        `
+        )
+        .join("");
+    }
+
+    function renderServices(services, storageMode) {
+      const grid = document.getElementById("awsGrid");
+      const items = [
+        {
+          name: "Amazon Bedrock",
+          ok: services.bedrock_configured,
+          detail: services.bedrock_configured ? services.bedrock_model_id : "Using NLP Fallback",
+        },
+        {
+          name: "Amazon Lex V2",
+          ok: services.lex_configured,
+          detail: services.lex_configured ? "Bot Connected" : "Optional / Fallback Active",
+        },
+        {
+          name: "Amazon DynamoDB",
+          ok: storageMode === "dynamodb",
+          detail: storageMode === "dynamodb" ? "4 Tables Active" : "Local In-Memory Fallback",
+        },
+        {
+          name: "Amazon SNS",
+          ok: services.sns_configured,
+          detail: services.sns_configured ? "Topic Configured" : "Awaiting SNS_TOPIC_ARN",
+        },
+        {
+          name: "SMTP Staff Mailer",
+          ok: services.smtp_configured,
+          detail: services.smtp_configured ? "SMTP Ready" : "Awaiting SMTP Config",
+        },
+      ];
+
+      grid.innerHTML = items
+        .map(
+          (svc) => `
+          <div class="aws-tile">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.35rem;">
+              <h4>${escapeHtml(svc.name)}</h4>
+              <span class="badge ${svc.ok ? "badge-ok" : "badge-warn"}">${svc.ok ? "Active" : "Fallback"}</span>
+            </div>
+            <p>${escapeHtml(svc.detail)}</p>
+          </div>
+        `
+        )
+        .join("");
+    }
+
+    async function loadDashboard() {
+      try {
+        const res = await fetch("/api/dashboard");
+        const data = await res.json();
+        const s = data.summary || {};
+        const counts = s.severity_counts || {};
+
+        document.getElementById("kpiPatients").textContent = s.total_patients ?? 0;
+        document.getElementById("kpiAssessments").textContent = s.total_assessments ?? 0;
+        document.getElementById("kpiCritical").textContent = counts.Critical ?? 0;
+        document.getElementById("kpiUnacked").textContent = s.unacknowledged_alerts ?? 0;
+
+        document.getElementById("storageBanner").textContent =
+          `Region: ${data.services?.aws_region || "us-east-1"} • Persistence Mode: ${
+            data.storage_mode === "dynamodb" ? "Amazon DynamoDB" : "Local In-Memory Fallback"
+          }`;
+
+        const total = Math.max(1, s.total_assessments || 0);
+        const setBar = (key) => {
+          const val = counts[key] || 0;
+          document.getElementById(`cnt${key}`).textContent = val;
+          document.getElementById(`bar${key}`).style.width = `${Math.round((val / total) * 100)}%`;
+        };
+        ["Critical", "High", "Medium", "Low"].forEach(setBar);
+
+        allAnalyses = data.recent_analyses || [];
+        renderAnalysesTable();
+        renderAlerts(data.alerts || []);
+        renderServices(data.services || {}, data.storage_mode);
+      } catch (err) {
+        document.getElementById("storageBanner").textContent = "Failed to load dashboard telemetry.";
+      }
+    }
+
+    loadDashboard();
+    setInterval(loadDashboard, 15000);
+  </script>
+</body>
+</html>

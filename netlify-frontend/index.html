@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="HealthSphere AI - CareConnect AI healthcare triage, patient records, and AWS emergency alert platform." />
+  <title>HealthSphere AI | CareConnect AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#" aria-label="HealthSphere home">
+        <span class="brand-mark"><i data-lucide="heart-pulse"></i></span>
+        <span><b>HealthSphere</b><small>CARECONNECT AI</small></span>
+      </a>
+      <div class="workspace-label">WORKSPACE</div>
+      <nav class="nav">
+        <button class="nav-link active" data-page="overview"><i data-lucide="layout-dashboard"></i> Overview</button>
+        <button class="nav-link" data-page="triage"><i data-lucide="activity"></i> Symptom triage</button>
+        <button class="nav-link" data-page="assistant"><i data-lucide="message-circle"></i> AI assistant <span class="nav-pill" id="aiNavPill">Live</span></button>
+        <button class="nav-link" data-page="records"><i data-lucide="folder-heart"></i> Patient records</button>
+        <button class="nav-link" data-page="doctors"><i data-lucide="stethoscope"></i> Care team</button>
+        <button class="nav-link" data-page="alerts"><i data-lucide="bell-ring"></i> Emergency alerts</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="help-card">
+          <span class="help-icon"><i data-lucide="shield-check"></i></span>
+          <b>Your health matters</b>
+          <p id="sidebarHealthNote">Checking backend connection status...</p>
+        </div>
+        <button class="profile-button" id="profileButton" type="button">
+          <span class="avatar" id="profileAvatar">PT</span>
+          <span class="profile-copy"><b id="profileName">Guest Patient</b><small id="profileSub">Register in Symptom triage</small></span>
+          <i data-lucide="chevrons-up-down"></i>
+        </button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <button class="icon-button mobile-menu" id="mobileMenu" aria-label="Open menu"><i data-lucide="menu"></i></button>
+        <div class="breadcrumb"><span>Workspace</span><i data-lucide="chevron-right"></i><b id="breadcrumbCurrent">Overview</b></div>
+        <div class="top-actions">
+          <span class="demo-status" id="backendStatusBadge"><span id="backendStatusDot"></span> <span id="backendStatusText" style="width:auto;height:auto;background:none;border-radius:0;">CONNECTING...</span></span>
+          <button class="icon-button" id="topAlert" aria-label="Emergency information"><i data-lucide="bell"></i></button>
+          <span class="top-avatar" id="topAvatar">PT</span>
+        </div>
+      </header>
+
+      <section class="page active" id="page-overview">
+        <div class="welcome-row">
+          <div><div class="eyebrow">YOUR CARECONNECT AI WORKSPACE</div><h1>Good day, <span id="welcomePatientName">there.</span></h1><p class="muted">A clearer view of care, connection and health information.</p></div>
+          <button class="button button-primary" data-go="triage"><i data-lucide="plus"></i> Start a symptom check</button>
+        </div>
+        <div class="hero-card">
+          <div class="hero-content">
+            <span class="hero-tag"><i data-lucide="sparkles"></i> CARECONNECT AI</span>
+            <h2>Healthcare support,<br><em>connected around you.</em></h2>
+            <p>Explore a digital care experience connecting patient registration, AI symptom triage, medical records, and emergency alerts.</p>
+            <button class="button button-light" data-go="assistant">Explore AI assistant <i data-lucide="arrow-up-right"></i></button>
+          </div>
+          <div class="hero-art" aria-hidden="true">
+            <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+            <div class="medical-cross"><i data-lucide="plus"></i></div>
+            <div class="float-card float-one"><i data-lucide="heart-pulse"></i><span><b>Care first</b><small>People at the centre</small></span></div>
+            <div class="float-card float-two"><i data-lucide="shield-check"></i><span><b>Privacy aware</b><small>Secure AWS IAM &amp; API</small></span></div>
+            <div class="hero-circle"><i data-lucide="activity"></i></div>
+          </div>
+        </div>
+
+        <div class="section-heading"><div><h2>Your care workspace</h2><p>Quick access to the project modules</p></div><span class="subtle-label" id="overviewStorageLabel">CONNECTED WORKSPACE</span></div>
+        <div class="stats-grid">
+          <button class="stat-card" data-go="triage"><span class="stat-icon blue"><i data-lucide="activity"></i></span><span class="stat-label">Symptom triage</span><strong id="triageCount">00</strong><small>Assessments recorded <i data-lucide="arrow-up-right"></i></small></button>
+          <button class="stat-card" data-go="records"><span class="stat-icon purple"><i data-lucide="folder-heart"></i></span><span class="stat-label">Patient records</span><strong id="recordCount">00</strong><small>Registered patients <i data-lucide="arrow-up-right"></i></small></button>
+          <button class="stat-card" data-go="assistant"><span class="stat-icon mint"><i data-lucide="message-circle"></i></span><span class="stat-label">AI assistant</span><strong>24/7</strong><small>Triage &amp; health guidance <i data-lucide="arrow-up-right"></i></small></button>
+          <button class="stat-card" data-go="alerts"><span class="stat-icon peach"><i data-lucide="bell-ring"></i></span><span class="stat-label">Alert centre</span><strong id="alertCount">00</strong><small>Emergency alerts logged <i data-lucide="arrow-up-right"></i></small></button>
+        </div>
+
+        <div class="bottom-grid">
+          <div class="panel">
+            <div class="panel-heading"><div><h3>Recent activity</h3><p>Latest patient registrations, triages, and alerts</p></div><button class="text-button" data-go="records">View records <i data-lucide="arrow-right"></i></button></div>
+            <div id="recentActivity" class="activity-list"><div class="empty-state"><span><i data-lucide="clipboard-list"></i></span><b>No activity yet</b><p>Register a patient or submit a symptom check to see live activity here.</p></div></div>
+          </div>
+          <div class="panel info-panel">
+            <span class="info-icon"><i data-lucide="info"></i></span><h3>System &amp; safety notice</h3>
+            <p id="overviewServiceSummary">HealthSphere AI supports patient triage, DynamoDB record storage, and AWS SNS emergency alerting. For life-threatening emergencies, call 112 immediately.</p>
+            <button class="text-button" data-go="alerts">Emergency guidance <i data-lucide="arrow-right"></i></button>
+          </div>
+        </div>
+      </section>
+
+      <section class="page" id="page-triage">
+        <div class="page-title"><div class="eyebrow">CARECONNECT AI / MODULE 01</div><h1>Patient registration &amp; <span>triage</span></h1><p class="muted">Register patient details and submit symptoms for AI severity classification and database storage.</p></div>
+        <div class="notice notice-warning"><i data-lucide="alert-triangle"></i><div><b>Clinical safety reminder</b><p>If you have severe, sudden, or life-threatening symptoms, call emergency services (112) immediately.</p></div></div>
+
+        <form class="panel form-panel panel-spacer" id="patientRegistrationForm">
+          <div class="form-section-title"><span>01</span><div><h3>Patient registration</h3><p>Saved directly to Amazon DynamoDB (or local fallback when offline).</p></div></div>
+          <div class="input-grid">
+            <div class="field">
+              <label for="patientName">Full name</label>
+              <input type="text" id="patientName" placeholder="e.g., Aarav Sharma" required />
+            </div>
+            <div class="field">
+              <label for="patientAge">Age</label>
+              <input type="number" id="patientAge" min="0" max="120" placeholder="e.g., 35" />
+            </div>
+            <div class="field">
+              <label for="patientGender">Gender</label>
+              <select id="patientGender">
+                <option value="Female">Female</option>
+                <option value="Male">Male</option>
+                <option value="Non-binary">Non-binary</option>
+                <option value="Prefer not to say">Prefer not to say</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="patientContact">Phone / Email contact</label>
+              <input type="text" id="patientContact" placeholder="e.g., +91-98765-43210" />
+            </div>
+            <div class="field field-full">
+              <label for="patientConditions">Known conditions / allergies <span>Optional</span></label>
+              <input type="text" id="patientConditions" placeholder="e.g., Asthma, Diabetes, Penicillin allergy" />
+            </div>
+          </div>
+          <div class="form-actions">
+            <span class="muted tiny" id="activePatientBadge">Active Patient ID: Not registered yet</span>
+            <button class="button button-primary" type="submit" id="registerPatientBtn">Register patient <i data-lucide="user-check"></i></button>
+          </div>
+          <div id="patientResult" class="result-box hidden" role="status"></div>
+        </form>
+
+        <form class="panel form-panel" id="triageForm">
+          <div class="form-section-title"><span>02</span><div><h3>What symptoms are you experiencing?</h3><p>Select symptoms and add notes for automated Low / Medium / High / Critical triage.</p></div></div>
+          <div class="symptom-grid" id="symptomChoices">
+            <label class="symptom-option"><input type="checkbox" value="Fever"><span><i data-lucide="thermometer"></i> Fever</span></label>
+            <label class="symptom-option"><input type="checkbox" value="Headache"><span><i data-lucide="brain"></i> Headache</span></label>
+            <label class="symptom-option"><input type="checkbox" value="Cough"><span><i data-lucide="wind"></i> Cough</span></label>
+            <label class="symptom-option"><input type="checkbox" value="Sore throat"><span><i data-lucide="message-square"></i> Sore throat</span></label>
+            <label class="symptom-option"><input type="checkbox" value="Stomach discomfort"><span><i data-lucide="stethoscope"></i> Stomach discomfort</span></label>
+            <label class="symptom-option"><input type="checkbox" value="Fatigue"><span><i data-lucide="battery-low"></i> Fatigue</span></label>
+            <label class="symptom-option"><input type="checkbox" value="Chest pain"><span><i data-lucide="heart"></i> Chest pain</span></label>
+            <label class="symptom-option"><input type="checkbox" value="Difficulty breathing"><span><i data-lucide="wind"></i> Difficulty breathing</span></label>
+          </div>
+          <div class="field"><label for="duration">How long have you noticed this? <span>Optional</span></label><select id="duration"><option value="">Choose duration</option><option>Today</option><option>1–2 days</option><option>3–7 days</option><option>More than a week</option></select></div>
+          <div class="field"><label for="triageNotes">Additional symptom details <span>Optional</span></label><textarea id="triageNotes" rows="3" placeholder="Describe severity, temperature, or additional symptoms..."></textarea></div>
+          <div class="form-actions"><span class="muted tiny" id="triageStorageHint">Results are stored via backend API and trigger SNS on Critical symptoms.</span><button class="button button-primary" type="submit" id="triageSubmitBtn">Analyze &amp; save triage <i data-lucide="arrow-right"></i></button></div>
+          <div id="triageResult" class="result-box hidden" role="status"></div>
+        </form>
+      </section>
+
+      <section class="page" id="page-assistant">
+        <div class="page-title"><div class="eyebrow">CARECONNECT AI / MODULE 02</div><h1>Health <span>assistant</span></h1><p class="muted">Connected AI symptom triage and health guidance chatbot.</p></div>
+        <div class="notice notice-info"><i data-lucide="shield-check"></i><div><b>Live backend triage assistant</b><p>Ask wellness questions or report symptoms. Critical symptoms automatically create an emergency alert record and trigger AWS SNS when configured.</p></div></div>
+        <div class="chat-layout panel">
+          <div class="chat-top"><div class="assistant-avatar"><i data-lucide="bot"></i></div><div><b>CareConnect assistant</b><small><span class="online-dot" id="chatOnlineDot"></span> <span id="chatStatusText">Connecting to backend...</span></small></div><span class="chat-label">AI TRIAGE &amp; EDUCATION</span></div>
+          <div class="chat-messages" id="chatMessages"><div class="message bot-message"><span class="message-avatar"><i data-lucide="sparkles"></i></span><div><b>CareConnect</b><p>Hello! I can help analyze symptoms, classify urgency (Low, Medium, High, Critical), and share general health guidance. How can I help you today?</p><small>Connected assistant</small></div></div></div>
+          <div class="suggestions"><button type="button" data-prompt="Why is hydration important?">Hydration</button><button type="button" data-prompt="How can I build a healthy sleep routine?">Healthy sleep</button><button type="button" data-prompt="What are some everyday wellness habits?">Wellness habits</button><button type="button" data-prompt="I have severe chest pain and difficulty breathing.">Test Critical Triage</button></div>
+          <form class="chat-compose" id="chatForm"><input id="chatInput" maxlength="300" placeholder="Describe your symptoms or ask a health question..." autocomplete="off"><button class="send-button" type="submit" aria-label="Send message"><i data-lucide="send"></i></button></form>
+          <p class="chat-disclaimer">HealthSphere AI provides triage support only. In an emergency, call 112 or seek immediate medical care.</p>
+        </div>
+      </section>
+
+      <section class="page" id="page-records">
+        <div class="page-title"><div class="eyebrow">CARECONNECT AI / MODULE 03</div><h1>Patient <span>records</span></h1><p class="muted">Registered patient profiles and triage assessment history retrieved from the backend.</p></div>
+        <div class="notice notice-info"><i data-lucide="lock-keyhole"></i><div><b>Database persistence</b><p id="recordsStorageNotice">Fetching live storage status from backend...</p></div></div>
+        <div class="panel">
+          <div class="panel-heading">
+            <div><h3>Saved patient &amp; triage entries</h3><p id="recordSubtitle">Loading records from backend...</p></div>
+            <div class="record-actions">
+              <button class="button button-outline button-small" id="refreshRecords" type="button"><i data-lucide="refresh-cw"></i> Refresh</button>
+              <button class="button button-outline button-small" id="clearRecords" type="button"><i data-lucide="trash-2"></i> Clear local test data</button>
+            </div>
+          </div>
+          <div id="recordsTable"></div>
+        </div>
+      </section>
+
+      <section class="page" id="page-doctors">
+        <div class="page-title"><div class="eyebrow">CARECONNECT AI / MODULE 04</div><h1>Care team &amp; <span>doctor dashboard</span></h1><p class="muted">Care-team directory and live patient triage records retrieved from the backend database.</p></div>
+        <div class="notice notice-info"><i data-lucide="info"></i><div><b>Clinical team overview</b><p>Review incoming patient registrations, triage severity classifications, and emergency alerts below.</p></div></div>
+        <div class="doctor-grid panel-spacer">
+          <article class="doctor-card"><div class="doctor-art doctor-blue"><i data-lucide="user-round"></i></div><span class="doctor-tag">GENERAL MEDICINE</span><h3>Dr. Ananya Rao</h3><p>General Medicine</p><div class="doctor-meta"><span><i data-lucide="graduation-cap"></i> Primary Triage Lead</span><span><i data-lucide="activity"></i> Reviews Low / Medium / High</span></div></article>
+          <article class="doctor-card"><div class="doctor-art doctor-lilac"><i data-lucide="user-round"></i></div><span class="doctor-tag">CARDIOLOGY</span><h3>Dr. Kiran Mehta</h3><p>Cardiology</p><div class="doctor-meta"><span><i data-lucide="graduation-cap"></i> Critical Cardiac Escalation</span><span><i data-lucide="bell-ring"></i> Monitors Chest Pain Alerts</span></div></article>
+          <article class="doctor-card"><div class="doctor-art doctor-mint"><i data-lucide="user-round"></i></div><span class="doctor-tag">PAEDIATRICS</span><h3>Dr. Sara Joseph</h3><p>Paediatrics</p><div class="doctor-meta"><span><i data-lucide="graduation-cap"></i> Family &amp; Paediatric Care</span><span><i data-lucide="clipboard-list"></i> Patient History Review</span></div></article>
+        </div>
+
+        <div class="panel">
+          <div class="panel-heading">
+            <div>
+              <h3>Doctor dashboard — patient records</h3>
+              <p id="doctorDashboardSubtitle">Retrieving live patient records and triage results...</p>
+            </div>
+            <div class="filter-bar">
+              <input type="search" id="doctorSearch" placeholder="Search patient or symptom..." />
+              <select id="doctorSeverityFilter">
+                <option value="ALL">All severities</option>
+                <option value="Critical">Critical</option>
+                <option value="High">High</option>
+                <option value="Medium">Medium</option>
+                <option value="Low">Low</option>
+              </select>
+              <button class="button button-primary button-small" id="refreshDoctorDashboard" type="button"><i data-lucide="refresh-cw"></i> Refresh</button>
+            </div>
+          </div>
+          <div id="doctorRecordsList"></div>
+        </div>
+      </section>
+
+      <section class="page" id="page-alerts">
+        <div class="page-title"><div class="eyebrow">CARECONNECT AI / MODULE 05</div><h1>Emergency <span>alerts</span></h1><p class="muted">Emergency guidance, AWS SNS alert dispatch, and live alert acknowledgment log.</p></div>
+        <div class="emergency-banner"><div class="emergency-symbol"><i data-lucide="phone-call"></i></div><div><span>INDIA EMERGENCY NUMBER</span><h2>112</h2><p>For immediate emergency assistance in India, call 112 directly. This website does not place phone calls.</p></div><a class="button button-light" href="tel:112">Call 112 <i data-lucide="external-link"></i></a></div>
+        <div class="notice notice-warning"><i data-lucide="alert-triangle"></i><div><b>Emergency escalation status</b><p id="snsStatusNotice">Checking AWS SNS configuration...</p></div></div>
+        <div class="panel form-panel panel-spacer"><div class="form-section-title"><span>01</span><div><h3>Send an emergency alert</h3><p>Saves to the alerts table and publishes to AWS SNS when configured on the backend.</p></div></div><form id="alertForm"><div class="field"><label for="alertMessage">Emergency alert message</label><textarea id="alertMessage" rows="3" maxlength="300" placeholder="Example: Patient experiencing severe chest pain and dizziness, immediate triage requested"></textarea></div><button class="button button-danger" type="submit" id="alertSubmitBtn"><i data-lucide="bell-ring"></i> Trigger emergency alert</button><div id="alertResult" class="result-box hidden" role="status"></div></form></div>
+        <div class="panel"><div class="panel-heading"><div><h3>Alert log</h3><p>Emergency alerts stored in the backend database</p></div><button class="button button-outline button-small" id="refreshAlerts" type="button"><i data-lucide="refresh-cw"></i> Refresh</button></div><div id="alertsList"></div></div>
+      </section>
+
+      <footer class="footer"><span>© 2026 HealthSphere AI · CareConnect AI</span><span>Connected Healthcare Platform <i data-lucide="heart"></i></span></footer>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
